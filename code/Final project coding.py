@@ -373,6 +373,41 @@ def plot_data(modeled, growth):
     plot_density(growth)             # 4. density plot
 
 
+def save_results(modeled, growth):
+    """
+    Save our results into two CSV files using open() and write().
+
+    co2_results.csv:     every month with the real CO2, both predictions and the differences
+    co2_growth_rate.csv: every month with how much CO2 went up that year
+    """
+    try:
+        # file 1: data + predictions + differences ("w" means write)
+        with open(RESULTS_FILE, "w") as file:
+            # the first line has the column names
+            file.write("year,month,decimal_date,co2_ppm,linear_prediction_ppm,"
+                       "polynomial_prediction_ppm,linear_residual_ppm,polynomial_residual_ppm\n")
+            # then one line per month, rounded to 2 decimals so it's easy to read
+            for row in modeled:
+                co2 = row[3]
+                linear = row[4]
+                poly = row[5]
+                file.write(f"{row[0]},{row[1]},{row[2]:.4f},{co2:.2f},{linear:.2f},"
+                           f"{poly:.2f},{co2 - linear:.2f},{co2 - poly:.2f}\n")
+
+        # file 2: the growth rates
+        with open(GROWTH_FILE, "w") as file:
+            # column names first, then one line per month
+            file.write("decimal_date,growth_rate_ppm_per_year\n")
+            for row in growth:
+                file.write(f"{row[0]:.4f},{row[1]:.2f}\n")
+
+        print("Results saved to", RESULTS_FILE, "and", GROWTH_FILE)
+    except OSError:
+        # this happens if a CSV file can't be written, usually because it's open in Excel
+        print("Error: could not save the results. Close the CSV files if they are")
+        print("open in Excel or another program, then run the program again.")
+
+
 
 
 
