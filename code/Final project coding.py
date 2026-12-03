@@ -408,6 +408,18 @@ def save_results(modeled, growth):
         print("open in Excel or another program, then run the program again.")
 
 
+def main():
+    """Run the whole program, one step after the other, in the right order."""
+    # 1. read the file
+    rows = load_data(INPUT_FILE)
+    if len(rows) == 0:
+        print("No data loaded. Make sure co2_mm_mlo.csv is in the data folder.")
+        return
+
+    # 2. clean the data
+    processed = process_data(rows)
+
+
 
 
 
