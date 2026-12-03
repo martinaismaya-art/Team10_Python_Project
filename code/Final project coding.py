@@ -43,3 +43,32 @@ def load_data(filename):
     """
     # this list will hold every row we keep
     rows = []
+
+
+    # if something goes wrong while reading, we show a message instead of crashing
+    try:
+        # "with" closes the file for us when we're done reading it
+        with open(filename, "r") as file:
+            reader = csv.reader(file)       # splits every line at the commas
+            # go through the file one line at a time
+            for row in reader:
+                # skip empty lines
+                if len(row) == 0:
+                    continue
+                # skip the notes (lines that start with '#')
+                first_value = row[0].strip()
+                if first_value == "" or first_value[0] == "#":
+                    continue
+                # everything else is the header row or a data row, so we keep it
+                rows.append(row)
+        # the count includes the header row, which process_data() skips later
+        print("Loaded", len(rows), "rows (header row + data rows) from", filename)
+    except FileNotFoundError:
+        # the file isn't there, or the path is wrong
+        print("Error: file not found:", filename)
+    except UnicodeDecodeError:
+        # the file isn't a normal text file (for example the wrong type of file)
+        print("Error: the file could not be read as text:", filename)
+        rows = []
+    return rows
+
