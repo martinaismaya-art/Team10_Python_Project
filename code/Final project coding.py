@@ -283,4 +283,20 @@ def model_data(data):
         modeled.append([row[0], row[1], row[2], row[3], linear_pred[i], poly_pred[i]])
     return modeled
 
+def plot_line(modeled):
+    """Line plot of the monthly CO2 over time (the long-term rise and the yearly wave)."""
+    # take the dates and CO2 values out of our 2D list
+    dates = [row[2] for row in modeled]
+    co2_values = [row[3] for row in modeled]
+
+    plt.plot(dates, co2_values, color="blue", label="Monthly mean CO2")
+    plt.title("Atmospheric CO2 at Mauna Loa Over Time")
+    plt.xlabel("Year")
+    plt.ylabel("CO2 concentration (ppm)")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+
 
