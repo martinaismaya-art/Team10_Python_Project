@@ -1,0 +1,4 @@
+.idea/
+.venv/
+code/co2_results.csv
+code/co2_growth_rate.csv
