@@ -310,7 +310,13 @@ def plot_scatter_models(modeled):
 
     plt.scatter(dates, co2_values, color="gray", s=5, label="Measured CO2")  # s = dot size
     plt.plot(dates, linear_pred, color="red", label="Linear regression")
-
+    plt.plot(dates, poly_pred, color="green", label="Polynomial regression (degree 2)")
+    plt.title("CO2 vs Time: Linear vs Polynomial Regression")
+    plt.xlabel("Year")
+    plt.ylabel("CO2 concentration (ppm)")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
 
 
 
