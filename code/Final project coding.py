@@ -310,6 +310,134 @@ def plot_scatter_models(modeled):
 
     plt.scatter(dates, co2_values, color="gray", s=5, label="Measured CO2")  # s = dot size
     plt.plot(dates, linear_pred, color="red", label="Linear regression")
+    plt.plot(dates, poly_pred, color="green", label="Polynomial regression (degree 2)")
+    plt.title("CO2 vs Time: Linear vs Polynomial Regression")
+    plt.xlabel("Year")
+    plt.ylabel("CO2 concentration (ppm)")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+def plot_growth(growth):
+    """
+    Line plot of how much CO2 went up each year.
+    If this line goes up over time, CO2 is rising faster and faster.
+    """
+    # column 0 is the date, column 1 is how much CO2 went up that year
+    dates = [row[0] for row in growth]
+    rates = [row[1] for row in growth]
+
+    plt.plot(dates, rates, color="purple", label="Yearly growth rate")
+    plt.title("Yearly Increase in Atmospheric CO2 at Mauna Loa")
+    plt.xlabel("Year")
+    plt.ylabel("Growth rate (ppm per year)")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+def plot_density(growth):
+    """
+    Density plot of the yearly growth rate, older years vs recent years.
+    If the recent curve is more to the right, CO2 is growing faster now.
+    """
+    # find the year in the middle of the record ( // divides without decimals )
+    middle = len(growth) // 2
+    split_year = int(growth[middle][0])
+
+    # put the growth rates into two groups: before and after that year
+    early = [row[1] for row in growth if row[0] < split_year]
+    recent = [row[1] for row in growth if row[0] >= split_year]
+
+    sns.kdeplot(early, fill=True, color="blue", label=f"Before {split_year}")
+    sns.kdeplot(recent, fill=True, color="orange", label=f"{split_year} and after")
+    plt.title("Distribution of the Yearly CO2 Growth Rate")
+    plt.xlabel("Growth rate (ppm per year)")
+    plt.ylabel("Density")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+def plot_data(modeled, growth):
+    """Show all the plots one by one (close a plot window to see the next one)."""
+    plot_line(modeled)               # 1. line plot of CO2
+    plot_scatter_models(modeled)     # 2. scatter plot with both models
+
+    # the growth plots need at least 2 years of data to make sense
+    if len(growth) < 4:
+        print("Not enough data to plot the growth rate (at least 2 years are needed).")
+        return
+    plot_growth(growth)              # 3. line plot of the growth rate
+    plot_density(growth)             # 4. density plot
+
+
+def save_results(modeled, growth):
+    """
+    Save our results into two CSV files using open() and write().
+
+    co2_results.csv:     every month with the real CO2, both predictions and the differences
+    co2_growth_rate.csv: every month with how much CO2 went up that year
+    """
+    try:
+        # file 1: data + predictions + differences ("w" means write)
+        with open(RESULTS_FILE, "w") as file:
+            # the first line has the column names
+            file.write("year,month,decimal_date,co2_ppm,linear_prediction_ppm,"
+                       "polynomial_prediction_ppm,linear_residual_ppm,polynomial_residual_ppm\n")
+            # then one line per month, rounded to 2 decimals so it's easy to read
+            for row in modeled:
+                co2 = row[3]
+                linear = row[4]
+                poly = row[5]
+                file.write(f"{row[0]},{row[1]},{row[2]:.4f},{co2:.2f},{linear:.2f},"
+                           f"{poly:.2f},{co2 - linear:.2f},{co2 - poly:.2f}\n")
+
+        # file 2: the growth rates
+        with open(GROWTH_FILE, "w") as file:
+            # column names first, then one line per month
+            file.write("decimal_date,growth_rate_ppm_per_year\n")
+            for row in growth:
+                file.write(f"{row[0]:.4f},{row[1]:.2f}\n")
+
+        print("Results saved to", RESULTS_FILE, "and", GROWTH_FILE)
+    except OSError:
+        # this happens if a CSV file can't be written, usually because it's open in Excel
+        print("Error: could not save the results. Close the CSV files if they are")
+        print("open in Excel or another program, then run the program again.")
+
+
+def main():
+    """Run the whole program, one step after the other, in the right order."""
+    # 1. read the file
+    rows = load_data(INPUT_FILE)
+    if len(rows) == 0:
+        print("No data loaded. Make sure co2_mm_mlo.csv is in the data folder.")
+        return
+
+    # 2. clean the data
+    processed = process_data(rows)
+    # the models need data to work with, so we stop here if there's almost none
+    if len(processed) < 3:
+        print("Not enough valid data to build the models (at least 3 rows are needed).")
+        return
+
+    # 3. work out the yearly growth rate
+    growth = compute_growth(processed)
+
+    # 4. fit both regression models and print what they mean
+    modeled = model_data(processed)
+
+    # 5. show the plots
+    plot_data(modeled, growth)
+
+    # 6. save the results into CSV files
+    save_results(modeled, growth)
+
+
+# start the program
+main()
 
 
 
