@@ -418,6 +418,26 @@ def main():
 
     # 2. clean the data
     processed = process_data(rows)
+    # the models need data to work with, so we stop here if there's almost none
+    if len(processed) < 3:
+        print("Not enough valid data to build the models (at least 3 rows are needed).")
+        return
+
+    # 3. work out the yearly growth rate
+    growth = compute_growth(processed)
+
+    # 4. fit both regression models and print what they mean
+    modeled = model_data(processed)
+
+    # 5. show the plots
+    plot_data(modeled, growth)
+
+    # 6. save the results into CSV files
+    save_results(modeled, growth)
+
+
+# start the program
+main()
 
 
 
