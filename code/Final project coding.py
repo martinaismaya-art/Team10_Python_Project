@@ -297,6 +297,21 @@ def plot_line(modeled):
     plt.grid(True)
     plt.show()
 
+def plot_scatter_models(modeled):
+    """
+    Scatter plot of the real data (time vs CO2) with both regression lines
+    drawn on top, so we can see which model follows the data better.
+    """
+    # the real data then what each model predicted for the same months
+    dates = [row[2] for row in modeled]
+    co2_values = [row[3] for row in modeled]
+    linear_pred = [row[4] for row in modeled]
+    poly_pred = [row[5] for row in modeled]
+
+    plt.scatter(dates, co2_values, color="gray", s=5, label="Measured CO2")  # s = dot size
+    plt.plot(dates, linear_pred, color="red", label="Linear regression")
+
+
 
 
 
