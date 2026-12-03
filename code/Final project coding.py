@@ -99,3 +99,16 @@ def process_data(rows):
         if row[0].strip() == "year":
             continue
 
+        # 2. change text into numbers (if it doesn't work --> remove the row)
+        # Year and month = whole numbers, so we use int(). The date and
+        # CO2 have decimals, so we use float().
+        try:
+            year = int(row[0])
+            month = int(row[1])
+            decimal_date = float(row[2])
+            co2 = float(row[3])
+        except (ValueError, IndexError):
+            removed = removed + 1
+            continue
+
+
