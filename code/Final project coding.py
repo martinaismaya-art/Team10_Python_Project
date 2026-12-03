@@ -163,3 +163,33 @@ def compute_growth(data):
     print("Growth rates computed:", len(growth))
     return growth
 
+def model_data(data):
+    """
+    fit linear regression and polynomial regression (2nd deg),
+    compare and print results' meaning
+
+    data:
+
+    returns a 2D list where each row is [year, month, decimal_date, co2, linear_prediction, polynomial_prediction]
+
+    X (independent var) = time, in years since the 1rst measurement
+    y (dependant var) = CO2, in ppm
+    """
+    #take date column and CO2 column out of the 2D list
+    dates = [row[2] for row in data]
+    co2_values = [row[3] for row in data]
+
+    #Instead of normal year (like 1990), we count the qty of yrs since the 1srt measurement
+    # **1958 is t = 0, and b0 in our equation is the CO2 level in 1958 instead of a meaningless value for year 0
+    start_date = dates[0]
+    years_since_start = [date - start_date for date in dates]
+
+    # scikit-learn needs X as one column (2D array) and y as a normal list
+    X = np.array(years_since_start).reshape(-1, 1)
+    y = np.array(co2_values)
+
+    # Model 1 --> linear regression, aka CO2 = b0 + b1 * t
+    # straight line, so it assumes CO2 goes up by the same amount every year
+    linear_model = LinearRegression()
+    linear_model.fit(X, y)                      # find the best b0 and b1
+
