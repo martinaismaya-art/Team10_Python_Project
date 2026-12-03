@@ -251,3 +251,21 @@ def model_data(data):
     print("  - Positive relationship: CO2 increases as time increases.")
     print("  - The increase is accelerating (the curve bends upward).")
     print("  - CO2 also rises and falls every year (seasonal cycle caused by plant growth).")
+
+    # Which model is better (The one with the higher R squared)
+    if r2_poly > r2_linear:
+        print("\nThe polynomial model fits the data better (higher R^2), because it")
+        print("follows the upward curve that the straight line cannot follow.")
+        print("Neither model captures the seasonal ups and downs within each year.")
+    else:
+        print("\nThe polynomial model does not fit better than the linear model.")
+
+    # Predictions for future years
+    # These go past our data (extrapolation)
+    # so we can't fully trust them
+    # The future years have to be changed into "years since 1958" first (just like our data was)
+    future_years = [2030, 2040, 2050]
+    future_t = np.array([year - start_date for year in future_years]).reshape(-1, 1)
+    future_linear = linear_model.predict(future_t)
+    future_poly = poly_model.predict(poly.transform(future_t))
+
