@@ -1,1 +1,195 @@
-hdiehsj
+"""
+Programming in Science - Final Project
+Maya Martinais, Nicole Keramarios, Leia Driscoll
+
+Topic: How is the CO2 in our atmosphere rising: steadily or in an accelerating fashion?
+
+We use linear and polynomial regression on the monthly CO2 measurements
+from Mauna Loa (Hawaii) to see if CO2 goes up by the same amount every
+year, or faster and faster.
+
+Data source: NOAA Global Monitoring Laboratory
+https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv
+"""
+
+# the libraries this program needs
+import csv                                              # to read the CSV file
+import numpy as np                                      # arrays for scikit-learn
+import matplotlib.pyplot as plt                         # scatter and line plots
+import seaborn as sns                                   # density plot (kdeplot)
+from sklearn.linear_model import LinearRegression       # the regression model
+from sklearn.preprocessing import PolynomialFeatures    # adds the t^2 column
+from sklearn.metrics import r2_score # to compare the models
+
+# The program is in the "code" folder and the data is in the "data" folder.
+# "../" means: go up one folder first, then into "data".
+INPUT_FILE = "../data/co2_mm_mlo.csv"
+# the two files our program creates at the end
+RESULTS_FILE = "co2_results.csv"
+GROWTH_FILE = "co2_growth_rate.csv"
+
+
+def load_data(filename):
+    """
+    Read the NOAA CSV file and return its rows as a 2D list.
+
+    filename: where the CSV file is
+    returns:  a 2D list where each row is a list of text values,
+              like ['1990', '7', '1990.5417', '356.24', ...]
+              (an empty list if the file can't be found or read)
+
+    The NOAA file starts with a lot of notes that begin with '#'.
+    Those are not data, so we skip them.
+    """
+    # this list will hold every row we keep
+    rows = []
+
+
+    # if something goes wrong while reading, we show a message instead of crashing
+    try:
+        # "with" closes the file for us when we're done reading it
+        with open(filename, "r") as file:
+            reader = csv.reader(file)       # splits every line at the commas
+            # go through the file one line at a time
+            for row in reader:
+                # skip empty lines
+                if len(row) == 0:
+                    continue
+                # skip the notes (lines that start with '#')
+                first_value = row[0].strip()
+                if first_value == "" or first_value[0] == "#":
+                    continue
+                # everything else is the header row or a data row, so we keep it
+                rows.append(row)
+        # the count includes the header row, which process_data() skips later
+        print("Loaded", len(rows), "rows (header row + data rows) from", filename)
+    except FileNotFoundError:
+        # the file isn't there, or the path is wrong
+        print("Error: file not found:", filename)
+    except UnicodeDecodeError:
+        # the file isn't a normal text file (for example the wrong type of file)
+        print("Error: the file could not be read as text:", filename)
+        rows = []
+    return rows
+
+def process_data(rows):
+    """
+    clean rows (only keep needed values)
+
+    rows --> the 2D list of text from load_data()
+    returns: 2D list of numbers, where each row is:
+    [year, month, decimal_date, co2]
+
+    cleaning process
+        - Skip header row ("year", "month", ...) because it's not data.
+        - Change text --> numbers (if row can't be changed into
+           numbers, it's broken (so we remove it)
+        - Remove values that can't be real because carbon dioxide qty can never be <=0
+           and NOAA has used -99.99 to mark missing values; in the current
+           file NOAA already filled in the missing months, so usually nothing
+           gets removed, but this keeps the program safe if bad values show up
+    """
+    # the clean rows go in here, and we count how many rows we throw out
+    data = []
+    removed = 0
+
+    # go through every row from the file, one by one
+    for row in rows:
+        # 1. skip header row
+        if row[0].strip() == "year":
+            continue
+
+        # 2. change text into numbers (if it doesn't work --> remove the row)
+        # Year and month = whole numbers, so we use int(). The date and
+        # CO2 have decimals, so we use float().
+        try:
+            year = int(row[0])
+            month = int(row[1])
+            decimal_date = float(row[2])
+            co2 = float(row[3])
+        except (ValueError, IndexError):
+            removed = removed + 1
+            continue
+
+
+        # --> remove values that can't be real measurements.
+        # CO2 must be > 0 (so -99.99 is removed) and below 1000 ppm
+        # AND the date must be between 1900 and 2100!
+        # writing it as "bigger than ... and smaller than ..." also removes
+        # weird values like "nan" or "inf" (which would break the regression)
+        valid_co2 = co2 > 0 and co2 < 1000
+        valid_date = decimal_date > 1900 and decimal_date < 2100
+        if not (valid_co2 and valid_date):
+            removed = removed + 1
+            continue
+
+        # the row is good, so we keep only the 4 values we need
+        # (the other columns in the file aren't used in our analysis)
+        data.append([year, month, decimal_date, co2])
+
+    # show how many rows were removed and kept, so we can check cleaning
+    print("Removed", removed, "invalid or missing rows")
+    print("Rows kept after cleaning:", len(data))
+    return data
+
+def compute_growth(data):
+    """
+    work out how much CO2 went up in a single year (units: ppm/year)
+
+    data: the clean 2D list [year, month, decimal_date, co2]
+    returns --> a 2D list where each row is [decimal_date, growth]
+
+    FOR EVERY MONTH: CO2 this month - CO2 in the same month last year
+        --> comparing same month on purpose: CO2 goes up and down during every
+    year because of plants (decay in fall/winter vs growth in spring/summer), so comparing july with july (and not w/ january)
+    cancels that out and only shows the REAL yearly increase
+    """
+    #yearly increases go in here
+    growth = []
+
+    #starting at index 12 (because the first year has no "last year" to compare to)
+    for i in range(12, len(data)):
+        #this month and the month 12 rows before it
+        current = data[i]
+        previous = data[i - 12]
+
+        #make sure row 12 places back really is the same month one year
+        #earlier (it wouldn't be if month had been removed while cleaning)
+        if previous[0] == current[0] - 1 and previous[1] == current[1]:
+            yearly_increase = current[3] - previous[3]
+            growth.append([current[2], yearly_increase])
+
+    #show how many growth values we calculated
+    print("Growth rates computed:", len(growth))
+    return growth
+
+def model_data(data):
+    """
+    fit linear regression and polynomial regression (2nd deg),
+    compare and print results' meaning
+
+    data:
+
+    returns a 2D list where each row is [year, month, decimal_date, co2, linear_prediction, polynomial_prediction]
+
+    X (independent var) = time, in years since the 1rst measurement
+    y (dependant var) = CO2, in ppm
+    """
+    #take date column and CO2 column out of the 2D list
+    dates = [row[2] for row in data]
+    co2_values = [row[3] for row in data]
+
+    #Instead of normal year (like 1990), we count the qty of yrs since the 1srt measurement
+    # **1958 is t = 0, and b0 in our equation is the CO2 level in 1958 instead of a meaningless value for year 0
+    start_date = dates[0]
+    years_since_start = [date - start_date for date in dates]
+
+    # scikit-learn needs X as one column (2D array) and y as a normal list
+    X = np.array(years_since_start).reshape(-1, 1)
+    y = np.array(co2_values)
+
+    # Model 1 --> linear regression, aka CO2 = b0 + b1 * t
+    # straight line, so it assumes CO2 goes up by the same amount every year
+    linear_model = LinearRegression()
+    linear_model.fit(X, y)                      # find the best b0 and b1
+
