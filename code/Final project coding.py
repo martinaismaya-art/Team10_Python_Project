@@ -72,3 +72,30 @@ def load_data(filename):
         rows = []
     return rows
 
+def process_data(rows):
+    """
+    clean rows (only keep needed values)
+
+    rows --> the 2D list of text from load_data()
+    returns: 2D list of numbers, where each row is:
+    [year, month, decimal_date, co2]
+
+    cleaning process
+        - Skip header row ("year", "month", ...) because it's not data.
+        - Change text --> numbers (if row can't be changed into
+           numbers, it's broken (so we remove it)
+        - Remove values that can't be real because carbon dioxide qty can never be <=0
+           and NOAA has used -99.99 to mark missing values; in the current
+           file NOAA already filled in the missing months, so usually nothing
+           gets removed, but this keeps the program safe if bad values show up
+    """
+    # the clean rows go in here, and we count how many rows we throw out
+    data = []
+    removed = 0
+
+    # go through every row from the file, one by one
+    for row in rows:
+        # 1. skip header row
+        if row[0].strip() == "year":
+            continue
+
