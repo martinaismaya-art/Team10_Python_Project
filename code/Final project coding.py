@@ -191,5 +191,127 @@ def model_data(data):
     # Model 1 --> linear regression, aka CO2 = b0 + b1 * t
     # straight line, so it assumes CO2 goes up by the same amount every year
     linear_model = LinearRegression()
-    linear_model.fit(X, y)                      # find the best b0 and b1
+    linear_model.fit(X, y)  # find the best b0 and b1
+
+    linear_pred = linear_model.predict(X)       # predicted CO2 for every month
+
+    # Model 2: polynomial regression of degree 2: CO2 = b0 + b1*t + b2*t^2
+    # PolynomialFeatures turns the t column into two columns t and t^2
+    poly = PolynomialFeatures(degree=2, include_bias=False)
+    X_poly = poly.fit_transform(X)              # X becomes [t, t^2]
+    poly_model = LinearRegression()
+    poly_model.fit(X_poly, y)                   # finds the best b0, b1 and b2
+    poly_pred = poly_model.predict(X_poly)      # predicted CO2 for every month
+
+    # R^2 tells us how well each model fits our data (1 would be perfect)
+    r2_linear = r2_score(y, linear_pred)
+    r2_poly = r2_score(y, poly_pred)
+
+    # the numbers in each equation
+    b0_lin = linear_model.intercept_            # CO2 at the start (t = 0)
+    b1_lin = linear_model.coef_[0]              # how many ppm CO2 goes up per year
+    b0_poly = poly_model.intercept_             # CO2 at the start (t = 0)
+    b1_poly = poly_model.coef_[0]               # the number in front of t
+    b2_poly = poly_model.coef_[1]               # the number in front of t squared
+
+    # print the results so we can read them and use them in our report
+    print("\nMODEL RESULTS")
+    print(f"X = years since {start_date:.2f}, y = CO2 (ppm)")
+
+    print("\nLinear regression:")
+    print(f"  CO2 = {b0_lin:.2f} + {b1_lin:.4f} * t")
+    print(f"  R^2 = {r2_linear:.4f}")
+    print(f"  On average, CO2 increased by {b1_lin:.2f} ppm per year.")
+
+    print("\nPolynomial regression (degree 2):")
+    print(f"  CO2 = {b0_poly:.2f} + {b1_poly:.4f} * t + {b2_poly:.6f} * t^2")
+    print(f"  R^2 = {r2_poly:.4f}")
+
+    # How fast the curve is going up at time t is b1 + 2 * b2 * t
+    # (so the slope of the curve)
+    t_end = years_since_start[-1]
+    rate_start = b1_poly
+    rate_end = b1_poly + 2 * b2_poly * t_end
+    print(f"  Rate of increase at the start: {rate_start:.2f} ppm per year")
+    print(f"  Rate of increase at the end:   {rate_end:.2f} ppm per year")
+
+    # b2 answers our question: if it's positive, the curve bends upward,
+    # which means CO2 is going up faster and faster
+    if b2_poly > 0:
+        print("  b2 is positive, so the curve bends upward:")
+        print("  CO2 is not only rising, it is rising faster over time.")
+
+    # What we see in the data:
+    # The more time passes, the higher CO2 gets (a positive relationship)
+    # The rise curves upward, so every year CO2 goes up a bit more than before
+    # CO2 also goes up and down every year (highest around May, lowest around
+    #   September-October) because plants take in CO2 while they grow
+    #   Neither model follows this yearly wave (they only follow the long-term trend)
+    print("\nTrends observed:")
+    print("  - Positive relationship: CO2 increases as time increases.")
+    print("  - The increase is accelerating (the curve bends upward).")
+    print("  - CO2 also rises and falls every year (seasonal cycle caused by plant growth).")
+
+    # Which model is better (The one with the higher R squared)
+    if r2_poly > r2_linear:
+        print("\nThe polynomial model fits the data better (higher R^2), because it")
+        print("follows the upward curve that the straight line cannot follow.")
+        print("Neither model captures the seasonal ups and downs within each year.")
+    else:
+        print("\nThe polynomial model does not fit better than the linear model.")
+
+    # Predictions for future years
+    # These go past our data (extrapolation)
+    # so we can't fully trust them
+    # The future years have to be changed into "years since 1958" first (just like our data was)
+    future_years = [2030, 2040, 2050]
+    future_t = np.array([year - start_date for year in future_years]).reshape(-1, 1)
+    future_linear = linear_model.predict(future_t)
+    future_poly = poly_model.predict(poly.transform(future_t))
+
+    # print each future year with both predictions
+    print("\nPredictions (extrapolation):")
+    for i in range(len(future_years)):
+        print(f"  {future_years[i]}: linear = {future_linear[i]:.1f} ppm, "
+              f"polynomial = {future_poly[i]:.1f} ppm")
+
+    # put each month's data and both predictions together in one row
+    modeled = []
+    for i in range(len(data)):
+        row = data[i]
+        # row[0] to row[3] are the year, month, date and CO2
+        modeled.append([row[0], row[1], row[2], row[3], linear_pred[i], poly_pred[i]])
+    return modeled
+
+def plot_line(modeled):
+    """Line plot of the monthly CO2 over time (the long-term rise and the yearly wave)."""
+    # take the dates and CO2 values out of our 2D list
+    dates = [row[2] for row in modeled]
+    co2_values = [row[3] for row in modeled]
+
+    plt.plot(dates, co2_values, color="blue", label="Monthly mean CO2")
+    plt.title("Atmospheric CO2 at Mauna Loa Over Time")
+    plt.xlabel("Year")
+    plt.ylabel("CO2 concentration (ppm)")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+def plot_scatter_models(modeled):
+    """
+    Scatter plot of the real data (time vs CO2) with both regression lines
+    drawn on top, so we can see which model follows the data better.
+    """
+    # the real data then what each model predicted for the same months
+    dates = [row[2] for row in modeled]
+    co2_values = [row[3] for row in modeled]
+    linear_pred = [row[4] for row in modeled]
+    poly_pred = [row[5] for row in modeled]
+
+    plt.scatter(dates, co2_values, color="gray", s=5, label="Measured CO2")  # s = dot size
+    plt.plot(dates, linear_pred, color="red", label="Linear regression")
+
+
+
+
 
