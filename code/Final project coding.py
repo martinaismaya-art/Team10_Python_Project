@@ -269,3 +269,18 @@ def model_data(data):
     future_linear = linear_model.predict(future_t)
     future_poly = poly_model.predict(poly.transform(future_t))
 
+    # print each future year with both predictions
+    print("\nPredictions (extrapolation):")
+    for i in range(len(future_years)):
+        print(f"  {future_years[i]}: linear = {future_linear[i]:.1f} ppm, "
+              f"polynomial = {future_poly[i]:.1f} ppm")
+
+    # put each month's data and both predictions together in one row
+    modeled = []
+    for i in range(len(data)):
+        row = data[i]
+        # row[0] to row[3] are the year, month, date and CO2
+        modeled.append([row[0], row[1], row[2], row[3], linear_pred[i], poly_pred[i]])
+    return modeled
+
+
