@@ -234,3 +234,20 @@ def model_data(data):
     rate_end = b1_poly + 2 * b2_poly * t_end
     print(f"  Rate of increase at the start: {rate_start:.2f} ppm per year")
     print(f"  Rate of increase at the end:   {rate_end:.2f} ppm per year")
+
+    # b2 answers our question: if it's positive, the curve bends upward,
+    # which means CO2 is going up faster and faster
+    if b2_poly > 0:
+        print("  b2 is positive, so the curve bends upward:")
+        print("  CO2 is not only rising, it is rising faster over time.")
+
+    # What we see in the data:
+    # The more time passes, the higher CO2 gets (a positive relationship)
+    # The rise curves upward, so every year CO2 goes up a bit more than before
+    # CO2 also goes up and down every year (highest around May, lowest around
+    #   September-October) because plants take in CO2 while they grow
+    #   Neither model follows this yearly wave (they only follow the long-term trend)
+    print("\nTrends observed:")
+    print("  - Positive relationship: CO2 increases as time increases.")
+    print("  - The increase is accelerating (the curve bends upward).")
+    print("  - CO2 also rises and falls every year (seasonal cycle caused by plant growth).")
