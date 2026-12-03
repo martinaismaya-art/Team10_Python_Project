@@ -112,3 +112,23 @@ def process_data(rows):
             continue
 
 
+        # --> remove values that can't be real measurements.
+        # CO2 must be > 0 (so -99.99 is removed) and below 1000 ppm
+        # AND the date must be between 1900 and 2100!
+        # writing it as "bigger than ... and smaller than ..." also removes
+        # weird values like "nan" or "inf" (which would break the regression)
+        valid_co2 = co2 > 0 and co2 < 1000
+        valid_date = decimal_date > 1900 and decimal_date < 2100
+        if not (valid_co2 and valid_date):
+            removed = removed + 1
+            continue
+
+        # the row is good, so we keep only the 4 values we need
+        # (the other columns in the file aren't used in our analysis)
+        data.append([year, month, decimal_date, co2])
+
+    # show how many rows were removed and kept, so we can check cleaning
+    print("Removed", removed, "invalid or missing rows")
+    print("Rows kept after cleaning:", len(data))
+    return data
+
