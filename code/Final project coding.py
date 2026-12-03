@@ -319,5 +319,24 @@ def plot_scatter_models(modeled):
     plt.show()
 
 
+def plot_growth(growth):
+    """
+    Line plot of how much CO2 went up each year.
+    If this line goes up over time, CO2 is rising faster and faster.
+    """
+    # column 0 is the date, column 1 is how much CO2 went up that year
+    dates = [row[0] for row in growth]
+    rates = [row[1] for row in growth]
+
+    plt.plot(dates, rates, color="purple", label="Yearly growth rate")
+    plt.title("Yearly Increase in Atmospheric CO2 at Mauna Loa")
+    plt.xlabel("Year")
+    plt.ylabel("Growth rate (ppm per year)")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+
 
 
