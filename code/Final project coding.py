@@ -206,3 +206,19 @@ def model_data(data):
     # R^2 tells us how well each model fits our data (1 would be perfect)
     r2_linear = r2_score(y, linear_pred)
     r2_poly = r2_score(y, poly_pred)
+
+    # the numbers in each equation
+    b0_lin = linear_model.intercept_            # CO2 at the start (t = 0)
+    b1_lin = linear_model.coef_[0]              # how many ppm CO2 goes up per year
+    b0_poly = poly_model.intercept_             # CO2 at the start (t = 0)
+    b1_poly = poly_model.coef_[0]               # the number in front of t
+    b2_poly = poly_model.coef_[1]               # the number in front of t squared
+
+    # print the results so we can read them and use them in our report
+    print("\nMODEL RESULTS")
+    print(f"X = years since {start_date:.2f}, y = CO2 (ppm)")
+
+    print("\nLinear regression:")
+    print(f"  CO2 = {b0_lin:.2f} + {b1_lin:.4f} * t")
+    print(f"  R^2 = {r2_linear:.4f}")
+    print(f"  On average, CO2 increased by {b1_lin:.2f} ppm per year.")
