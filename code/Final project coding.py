@@ -360,6 +360,19 @@ def plot_density(growth):
     plt.show()
 
 
+def plot_data(modeled, growth):
+    """Show all the plots one by one (close a plot window to see the next one)."""
+    plot_line(modeled)               # 1. line plot of CO2
+    plot_scatter_models(modeled)     # 2. scatter plot with both models
+
+    # the growth plots need at least 2 years of data to make sense
+    if len(growth) < 4:
+        print("Not enough data to plot the growth rate (at least 2 years are needed).")
+        return
+    plot_growth(growth)              # 3. line plot of the growth rate
+    plot_density(growth)             # 4. density plot
+
+
 
 
 
