@@ -350,6 +350,15 @@ def plot_density(growth):
     early = [row[1] for row in growth if row[0] < split_year]
     recent = [row[1] for row in growth if row[0] >= split_year]
 
+    sns.kdeplot(early, fill=True, color="blue", label=f"Before {split_year}")
+    sns.kdeplot(recent, fill=True, color="orange", label=f"{split_year} and after")
+    plt.title("Distribution of the Yearly CO2 Growth Rate")
+    plt.xlabel("Growth rate (ppm per year)")
+    plt.ylabel("Density")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
 
 
 
