@@ -222,3 +222,15 @@ def model_data(data):
     print(f"  CO2 = {b0_lin:.2f} + {b1_lin:.4f} * t")
     print(f"  R^2 = {r2_linear:.4f}")
     print(f"  On average, CO2 increased by {b1_lin:.2f} ppm per year.")
+
+    print("\nPolynomial regression (degree 2):")
+    print(f"  CO2 = {b0_poly:.2f} + {b1_poly:.4f} * t + {b2_poly:.6f} * t^2")
+    print(f"  R^2 = {r2_poly:.4f}")
+
+    # How fast the curve is going up at time t is b1 + 2 * b2 * t
+    # (so the slope of the curve)
+    t_end = years_since_start[-1]
+    rate_start = b1_poly
+    rate_end = b1_poly + 2 * b2_poly * t_end
+    print(f"  Rate of increase at the start: {rate_start:.2f} ppm per year")
+    print(f"  Rate of increase at the end:   {rate_end:.2f} ppm per year")
