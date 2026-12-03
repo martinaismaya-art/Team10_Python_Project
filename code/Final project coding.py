@@ -191,5 +191,18 @@ def model_data(data):
     # Model 1 --> linear regression, aka CO2 = b0 + b1 * t
     # straight line, so it assumes CO2 goes up by the same amount every year
     linear_model = LinearRegression()
-    linear_model.fit(X, y)                      # find the best b0 and b1
+    linear_model.fit(X, y)  # find the best b0 and b1
 
+    linear_pred = linear_model.predict(X)       # predicted CO2 for every month
+
+    # Model 2: polynomial regression of degree 2: CO2 = b0 + b1*t + b2*t^2
+    # PolynomialFeatures turns the t column into two columns t and t^2
+    poly = PolynomialFeatures(degree=2, include_bias=False)
+    X_poly = poly.fit_transform(X)              # X becomes [t, t^2]
+    poly_model = LinearRegression()
+    poly_model.fit(X_poly, y)                   # finds the best b0, b1 and b2
+    poly_pred = poly_model.predict(X_poly)      # predicted CO2 for every month
+
+    # R^2 tells us how well each model fits our data (1 would be perfect)
+    r2_linear = r2_score(y, linear_pred)
+    r2_poly = r2_score(y, poly_pred)
