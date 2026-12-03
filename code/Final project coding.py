@@ -337,6 +337,20 @@ def plot_growth(growth):
     plt.show()
 
 
+def plot_density(growth):
+    """
+    Density plot of the yearly growth rate, older years vs recent years.
+    If the recent curve is more to the right, CO2 is growing faster now.
+    """
+    # find the year in the middle of the record ( // divides without decimals )
+    middle = len(growth) // 2
+    split_year = int(growth[middle][0])
+
+    # put the growth rates into two groups: before and after that year
+    early = [row[1] for row in growth if row[0] < split_year]
+    recent = [row[1] for row in growth if row[0] >= split_year]
+
+
 
 
 
