@@ -132,3 +132,34 @@ def process_data(rows):
     print("Rows kept after cleaning:", len(data))
     return data
 
+def compute_growth(data):
+    """
+    work out how much CO2 went up in a single year (units: ppm/year)
+
+    data: the clean 2D list [year, month, decimal_date, co2]
+    returns --> a 2D list where each row is [decimal_date, growth]
+
+    FOR EVERY MONTH: CO2 this month - CO2 in the same month last year
+        --> comparing same month on purpose: CO2 goes up and down during every
+    year because of plants (decay in fall/winter vs growth in spring/summer), so comparing july with july (and not w/ january)
+    cancels that out and only shows the REAL yearly increase
+    """
+    #yearly increases go in here
+    growth = []
+
+    #starting at index 12 (because the first year has no "last year" to compare to)
+    for i in range(12, len(data)):
+        #this month and the month 12 rows before it
+        current = data[i]
+        previous = data[i - 12]
+
+        #make sure row 12 places back really is the same month one year
+        #earlier (it wouldn't be if month had been removed while cleaning)
+        if previous[0] == current[0] - 1 and previous[1] == current[1]:
+            yearly_increase = current[3] - previous[3]
+            growth.append([current[2], yearly_increase])
+
+    #show how many growth values we calculated
+    print("Growth rates computed:", len(growth))
+    return growth
+
